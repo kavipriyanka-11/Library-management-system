@@ -1,150 +1,227 @@
-# Library Management System
+# 📚 Library Management System
 
-A secure and efficient Library Management System backend application developed using **Java and Spring Boot**. The application provides RESTful APIs for managing books, library members, authentication, and borrowing and returning transactions.
+A backend REST API built with **Java, Spring Boot and MySQL** to manage books, members and borrowing operations.
+It is secured with **JWT authentication** and **role-based access control** (Admin / Member), tested with
+**JUnit and Mockito**, and documented with **Swagger (OpenAPI)**.
 
-## Key Features
+---
 
-- **Book Management:** Perform CRUD operations to manage book records.
-- **Member Management:** Manage library member information and accounts.
-- **Authentication and Authorization:** Implement secure authentication using Spring Security and JWT.
-- **Role-Based Access Control:** Provide separate access permissions for Admin and Member roles.
-- **Book Search:** Search books using title and author filters.
-- **Book Availability Tracking:** Monitor book availability and inventory updates.
-- **Borrowing Management:** Manage book borrowing transactions.
-- **Return Management:** Process book returns and update book availability.
-- **Due Date Tracking:** Maintain a 14-day borrowing period.
-- **API Documentation:** Document REST API endpoints using Swagger.
+## ✨ Features
 
-## Technologies Used
+- **JWT authentication** – register and login to receive a Bearer token (stateless, no sessions)
+- **Role-based access control** – `ADMIN` manages books and views members, `MEMBER` borrows and returns books
+- **10 REST API endpoints** covering authentication, book CRUD, search, members, borrowing and returning
+- **Book search** by title and/or author (case-insensitive, partial match) with **pagination**
+- **Inventory tracking** – available copies decrease on borrow and increase on return
+- **14-day due date** automatically set when a book is borrowed
+- **Validation and error handling** – clean JSON error responses via a global exception handler
+- **Unit tests** with JUnit 5 and Mockito for the borrow/return and book logic
+- **Swagger UI** for interactive API documentation
 
-- **Programming Language:** Java
-- **Backend Framework:** Spring Boot
-- **Security:** Spring Security, JWT
-- **ORM Framework:** Hibernate
-- **Data Access:** Spring Data JPA
-- **Database:** MySQL
-- **Unit Testing:** JUnit, Mockito
-- **API Testing:** Postman
-- **API Documentation:** Swagger
+---
 
-## Application Architecture
+## 🛠️ Tech Stack
 
-The application follows a layered architecture to ensure separation of concerns, maintainability, and scalability.
+| Layer          | Technology                                         |
+|----------------|----------------------------------------------------|
+| Language       | Java 17                                            |
+| Framework      | Spring Boot 3.3                                    |
+| Security       | Spring Security, JWT (jjwt)                        |
+| Persistence    | Spring Data JPA, Hibernate, MySQL                  |
+| Testing        | JUnit 5, Mockito                                   |
+| API Docs       | Swagger / springdoc-openapi                        |
+| Build Tool     | Maven                                              |
 
-``` text
-Client / Postman
-       |
-       v
-Controller Layer
-       |
-       v
-Service Layer
-       |
-       v
-Repository Layer
-       |
-       v
-MySQL Database
+---
+
+## 📁 Project Structure
+
+```
+library-management-system
+├── pom.xml
+├── README.md
+└── src
+    ├── main
+    │   ├── java/com/kavipriyanka/library
+    │   │   ├── LibraryManagementApplication.java
+    │   │   ├── config        # SecurityConfig, OpenApiConfig, DataInitializer
+    │   │   ├── controller    # Auth, Book, Member, Borrow controllers
+    │   │   ├── dto           # Request / response records
+    │   │   ├── entity        # User, Book, BorrowRecord, Role
+    │   │   ├── exception     # Custom exceptions + GlobalExceptionHandler
+    │   │   ├── repository    # Spring Data JPA repositories
+    │   │   ├── security      # JwtService, JwtAuthenticationFilter, UserDetailsService
+    │   │   └── service       # Business logic
+    │   └── resources/application.properties
+    └── test/java/com/kavipriyanka/library/service
+        ├── BookServiceTest.java
+        └── BorrowServiceTest.java
 ```
 
-**Security Layer:** Spring Security and JWT-based authentication.
+---
 
-## REST API Implementation
+## 🔌 API Endpoints (10)
 
-Implemented **10 REST API endpoints** to support the following operations:
+| #  | Method   | Endpoint                 | Access   | Description                                   |
+|----|----------|--------------------------|----------|-----------------------------------------------|
+| 1  | `POST`   | `/api/auth/register`     | Public   | Register a new member and get a JWT           |
+| 2  | `POST`   | `/api/auth/login`        | Public   | Login and get a JWT                           |
+| 3  | `POST`   | `/api/books`             | ADMIN    | Add a new book                                |
+| 4  | `GET`    | `/api/books`             | Any user | Search by `title` / `author` with pagination  |
+| 5  | `GET`    | `/api/books/{id}`        | Any user | Get a book by id                              |
+| 6  | `PUT`    | `/api/books/{id}`        | ADMIN    | Update a book                                 |
+| 7  | `DELETE` | `/api/books/{id}`        | ADMIN    | Delete a book (only if it has no history)     |
+| 8  | `GET`    | `/api/members`           | ADMIN    | List members (paginated)                      |
+| 9  | `POST`   | `/api/borrow/{bookId}`   | MEMBER   | Borrow a book (due in 14 days)                |
+| 10 | `POST`   | `/api/return/{recordId}` | MEMBER   | Return a borrowed book                        |
 
-- Book CRUD operations.
-- Member management.
-- User authentication.
-- Book search by title and author.
-- Borrowing and returning transactions.
-- Inventory and availability updates.
+Search example: `GET /api/books?title=java&author=bloch&page=0&size=5`
 
-## Security Implementation
+---
 
-- Integrated Spring Security for application security.
-- Implemented JWT-based authentication.
-- Configured role-based access control for Admin and Member roles.
-- Secured restricted operations against unauthorized access.
+## 🚀 Getting Started
 
-## Database Management
+### Prerequisites
 
-Integrated **MySQL** using Spring Data JPA and Hibernate to manage:
+- Java 17+
+- Maven 3.8+ (or use your IDE)
+- MySQL 8+ running locally
 
-- Book records and availability.
-- Member information.
-- Borrowing and returning transactions.
-- Inventory updates.
+### 1. Clone the repository
 
-## Testing and Documentation
-
-- **JUnit:** Performed unit testing.
-- **Mockito:** Mocked dependencies for service-layer testing.
-- **Postman:** Validated REST API requests and responses.
-- **Swagger:** Documented API endpoints.
-
-## Installation and Setup
-
-**Prerequisites**
-
-- Java JDK
-- MySQL
-- Maven
-- IntelliJ IDEA or Eclipse
-- Postman
-
-**Step 1: Clone the Repository**
-
-``` bash
-git clone https://github.com/YOUR_USERNAME/library-management-system.git
+```bash
+git clone https://github.com/<your-username>/library-management-system.git
+cd library-management-system
 ```
 
-**Step 2: Create the Database**
+### 2. Configure the database
 
-``` sql
-CREATE DATABASE library_management;
+The database `library_db` is created automatically. Set your MySQL credentials with environment variables
+(defaults are `root` / `root`):
+
+```bash
+export DB_USERNAME=root
+export DB_PASSWORD=your_mysql_password
 ```
 
-**Step 3: Configure Database Credentials**
+Optional settings: `DB_URL`, `JWT_SECRET` (Base64, at least 256 bits), `JWT_EXPIRATION_MS`,
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`. You can also edit `src/main/resources/application.properties`.
 
-Update the `application.properties` file.
+> ⚠️ Change `JWT_SECRET` and the admin password before deploying anywhere public.
 
-``` properties
-spring.datasource.url=jdbc:mysql://localhost:3306/library_management
-spring.datasource.username=YOUR_USERNAME
-spring.datasource.password=YOUR_PASSWORD
+### 3. Run the application
 
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
+```bash
+mvn spring-boot:run
 ```
 
-**Step 4: Run the Application**
+The API starts on **http://localhost:8080**.
 
-Open the project in IntelliJ IDEA or Eclipse and run the main Spring Boot application class.
+### 4. Open Swagger UI
 
-**Step 5: Test the APIs**
+**http://localhost:8080/swagger-ui.html**
 
-Use Postman to test the REST API endpoints and verify their responses.
+Click **Authorize**, paste your JWT token (without the `Bearer ` prefix) and try the endpoints.
 
-## Learning Outcomes
+---
 
-- Developed RESTful APIs using Java and Spring Boot.
-- Gained practical experience in CRUD operations.
-- Implemented authentication and authorization using JWT.
-- Integrated MySQL using Spring Data JPA and Hibernate.
-- Performed unit testing using JUnit and Mockito.
-- Tested and documented APIs using Postman and Swagger.
+## 🔐 Default Accounts
 
-## Future Enhancements
+On first start the app creates:
 
-- Implement fine management for overdue books.
-- Add email notifications for due dates.
-- Introduce advanced book filtering and sorting.
-- Develop a frontend interface.
-- Deploy the application to a cloud platform.
+| Role   | Email               | Password    |
+|--------|---------------------|-------------|
+| ADMIN  | `admin@library.com` | `Admin@123` |
 
-## Author
+Four sample books are also added. New users who call `/api/auth/register` are always created as **MEMBER**.
 
-**Kavi Priyanka** 
-**LinkedIn:** Kavi Priyanka →
-(https://www.linkedin.com/in/kavi-priyanka11/)
+---
+
+## 🧪 Try It With cURL
+
+**Login as admin**
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@library.com","password":"Admin@123"}'
+```
+
+**Add a book (admin token)**
+```bash
+curl -X POST http://localhost:8080/api/books \
+  -H "Authorization: Bearer <ADMIN_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Refactoring","author":"Martin Fowler","isbn":"9780134757599","totalCopies":3}'
+```
+
+**Register a member and borrow a book**
+```bash
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Priya","email":"priya@example.com","password":"secret123"}'
+
+curl -X POST http://localhost:8080/api/borrow/1 \
+  -H "Authorization: Bearer <MEMBER_TOKEN>"
+```
+
+**Return the book** (use the `recordId` from the borrow response)
+```bash
+curl -X POST http://localhost:8080/api/return/1 \
+  -H "Authorization: Bearer <MEMBER_TOKEN>"
+```
+
+A borrow response looks like:
+
+```json
+{
+  "recordId": 1,
+  "bookId": 1,
+  "bookTitle": "Clean Code",
+  "memberEmail": "priya@example.com",
+  "borrowDate": "2026-12-01",
+  "dueDate": "2026-12-15",
+  "returnDate": null
+}
+```
+
+---
+
+## ✅ Running the Tests
+
+```bash
+mvn test
+```
+
+The unit tests (JUnit 5 + Mockito) cover:
+
+- Borrowing: success, due date set to 14 days, no copies available, already borrowed, book not found
+- Returning: success, already returned, returned by a different member, record not found
+- Books: add, duplicate ISBN, search with filters and pagination, update with consistent copies, delete rules
+
+---
+
+## 🔒 Security Overview
+
+1. User logs in → server returns a signed **JWT** (HS256).
+2. Client sends `Authorization: Bearer <token>` on every request.
+3. `JwtAuthenticationFilter` validates the token and loads the user.
+4. `SecurityConfig` enforces roles per endpoint (`ADMIN` / `MEMBER`).
+5. Passwords are stored hashed with **BCrypt**.
+
+---
+
+## 🔮 Future Improvements
+
+- Fine / overdue tracking and email reminders
+- "My borrowed books" and overdue-books endpoints
+- Optimistic locking for concurrent borrowing of the last copy
+- Integration tests with Testcontainers
+- Docker Compose setup for the app and MySQL
+
+---
+
+## 👩‍💻 Author
+
+**Kavi Priyanka**
+📧 kavipriyanka471@gmail.com
+🔗 [LinkedIn](https://www.linkedin.com/in/kavi-priyanka11)
